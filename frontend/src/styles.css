@@ -229,6 +229,159 @@ tr:last-child td {
   font-weight: 700;
 }
 
+/* ===== 08 占位超时作废：忙灯 / 倒计时 / 作废行 ===== */
+.亚题 {
+  font-family: var(--牌);
+  font-size: 1.02rem;
+  margin: 1.35rem 0 0.6rem;
+  color: var(--字);
+}
+.输入 {
+  font-family: var(--正);
+  font-size: 0.9rem;
+  color: var(--字);
+  background: var(--墨浅);
+  border: 1px solid var(--线);
+  border-radius: 4px;
+  padding: 0.5rem 0.7rem;
+  min-width: 170px;
+}
+.输入::placeholder {
+  color: #6b7686;
+}
+.输入:focus {
+  outline: none;
+  border-color: var(--琥珀深);
+  box-shadow: 0 0 0 2px rgba(226, 160, 58, 0.18);
+}
+.实格 {
+  white-space: normal;
+  max-width: 360px;
+  color: var(--字淡);
+  font-size: 0.84rem;
+  word-break: break-all;
+}
+
+/* 忙灯：圆点与文字同向，亮=琥珀脉冲（钉中），灭=灰（闲/作废后），废=红环 */
+.忙灯 {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  vertical-align: -1px;
+  background: #4a5464;
+  border: 1px solid #5b6678;
+}
+.忙灯.亮 {
+  background: var(--琥珀);
+  border-color: #f4c869;
+  box-shadow: 0 0 6px rgba(226, 160, 58, 0.85), 0 0 2px rgba(226, 160, 58, 0.9);
+  animation: 忙灯脉冲 1.1s ease-in-out infinite;
+}
+.忙灯.灭 {
+  background: #3a4351;
+  border-color: #4a5464;
+  box-shadow: none;
+}
+.忙灯.废 {
+  background: var(--破);
+  border-color: #e88a80;
+  box-shadow: 0 0 6px rgba(212, 101, 90, 0.7);
+  animation: 废灯定 0.5s ease-out 1;
+}
+@keyframes 忙灯脉冲 {
+  0%, 100% { box-shadow: 0 0 4px rgba(226, 160, 58, 0.55); }
+  50% { box-shadow: 0 0 10px rgba(226, 160, 58, 0.95); }
+}
+@keyframes 废灯定 {
+  from { transform: scale(1.7); opacity: 0.3; }
+  to { transform: scale(1); opacity: 1; }
+}
+.灯文 {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.灯亮文 {
+  color: var(--琥珀);
+}
+.灯灭文 {
+  color: var(--字淡);
+}
+
+/* 倒计时单元格：窗内正常等宽数字；归零红亮；终态（作废/释）弱化 */
+.倒计时 {
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--字);
+  letter-spacing: 0.02em;
+}
+.倒计时.归零 {
+  color: var(--破);
+  animation: 归零闪 0.8s steps(2, start) infinite;
+}
+.倒计时.终态 {
+  color: var(--字淡);
+  font-weight: 600;
+  animation: none;
+}
+@keyframes 归零闪 {
+  50% { opacity: 0.45; }
+}
+
+/* 作废行：流水/占位/核证三处同一视觉标记 */
+tr.作废行 td {
+  background: rgba(212, 101, 90, 0.09);
+}
+tr.作废行:hover td {
+  background: rgba(212, 101, 90, 0.15);
+}
+tr.作废行 td:first-child {
+  box-shadow: inset 3px 0 0 var(--破);
+}
+
+/* 行内按钮组与小钮 */
+.行钮内 {
+  display: inline-flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+button.小钮 {
+  padding: 0.32rem 0.62rem;
+  font-size: 0.82rem;
+  border-radius: 4px;
+}
+
+/* 跳转超时核证的钮链（伪装成次按钮的 Link） */
+.钮链 {
+  display: inline-block;
+  font-family: var(--正);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.55rem 0.95rem;
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--字);
+  background: transparent;
+  border: 1px solid var(--琥珀深);
+  line-height: 1.2;
+}
+.钮链:hover {
+  border-color: var(--琥珀);
+  color: var(--琥珀);
+  background: rgba(226, 160, 58, 0.08);
+}
+.核徽 {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--线);
+  border-radius: 4px;
+  font-size: 0.86rem;
+  margin-left: 0.2rem;
+}
+
 @media (max-width: 720px) {
   .牌名 {
     font-size: 2.2rem;

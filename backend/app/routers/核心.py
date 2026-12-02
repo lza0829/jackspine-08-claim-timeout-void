@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 from app.db import 连接
 from app.modules import 插脊枚举
+from app.modules import 占位超时作废 as 超时
 
 api = APIRouter()
 
@@ -20,6 +21,7 @@ class 钉入(BaseModel):
     结点号: str
     接口序: int = 0
     幂等键: str = ""
+    超时秒: int = 0
 
 
 class 口号入(BaseModel):
@@ -52,7 +54,11 @@ def 总览():
 def 演示清台():
     c = 连接()
     try:
-        return 插脊枚举.演示清台(c)
+        out = 插脊枚举.演示清台(c)
+        # 配套清掉超时作废证，保证演示重开时核证只看本轮；与热拔清场路径无关。
+        超时.初始化(c)
+        超时.清台(c)
+        return out
     finally:
         c.close()
 
@@ -126,6 +132,17 @@ def 插(body: 插入):
 def 钉占位(body: 钉入):
     c = 连接()
     try:
+        超时.初始化(c)
+        # 过期超时票再钉：同一结点同一接口已有超时作废行/证，只回固定超时文案。
+        超时.钉前闸(c, body.结点号, body.接口序)
+        if body.超时秒 and body.超时秒 > 0:
+            return 超时.钉超时占位(
+                c,
+                body.结点号,
+                body.接口序,
+                超时秒=body.超时秒,
+                幂等键=body.幂等键,
+            )
         return 插脊枚举.钉占位(c, body.结点号, body.接口序, body.幂等键)
     except 插脊枚举.脊异常 as e:
         raise HTTPException(400, str(e)) from e
@@ -133,11 +150,11 @@ def 钉占位(body: 钉入):
         c.close()
 
 
-@api.post("/api/释占位/{占位号}")
-def 释占位(占位号: str):
+@api.post("/api/释占位/{pid}")
+def 释占位(pid: str):
     c = 连接()
     try:
-        return 插脊枚举.释占位(c, 占位号)
+        return 插脊枚举.释占位(c, pid)
     except 插脊枚举.脊异常 as e:
         raise HTTPException(400, str(e)) from e
     finally:
@@ -159,6 +176,7 @@ def 拔(body: 口号入):
 def 枚口核(口号: str | None = None):
     c = 连接()
     try:
-        return 插脊枚举.枚口核(c, 口号)
+        audit = 插脊枚举.枚口核(c, 口号)
+        return 超时.枚口核超时字段(c, audit)
     finally:
         c.close()

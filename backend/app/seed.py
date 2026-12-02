@@ -1,5 +1,8 @@
+import os
+
 from app.db import 连接
 from app.modules import 插脊枚举
+from app.modules import 占位超时作废 as 超时
 
 STUBS = [
     "同口再插拒",
@@ -55,5 +58,10 @@ def 初始化库() -> None:
             )
     if c.execute("SELECT COUNT(*) FROM 宿主口册").fetchone()[0] == 0:
         插脊枚举.演示清台(c)
+    # 08 占位超时作废：建超时证表/扩列，并播一行短超时钉中样例，等归零即可扫描。
+    超时.初始化(c)
+    短窗 = int(os.environ.get("种子短超时秒", "3") or "3")
+    if 短窗 > 0:
+        超时.播种短超时(c, "口甲", 超时秒=短窗)
     c.commit()
     c.close()
